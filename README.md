@@ -64,14 +64,14 @@ Edit `SCENE_CONFIG`:
 | `N` | Toggle Turn-by-Turn Ground Navigation |
 | `F` | Fire Alarm Emergency Mode (red pulsing edge, WebAudio alarm, bright exit route) |
 | `M` | Drop carried object (logged to Memory Palace) |
-| `R` | Cycle Scan Mode (Object -> Currency -> Medication Label) |
+| `R` | Cycle Scan Mode (or **Identify Now** when live Camera Mode is active) |
 | `C` | Clap-then-whistle Phone Finder (WebAudio analyser + sonar ping fallback) |
 | `V` | Open / Close Silent Communication modal (type-to-speak) |
 | `B` | Pair Web Bluetooth haptic belt (falls back to `navigator.vibrate` + 8-node belt HUD) |
 | `DD` / Double-tap anywhere | Uplink Remote Pilot (GSAP MotionPath handshake + anonymized feed + pilot chat) |
 | `?` | Open Help modal (focus-trapped) |
-| `🎥 CAMERA` | Corner webcam + lazy-loaded ONNX Web Worker (`YOLOv8` + `MiDaS` fallback stream) |
-| `🎙️ VOICE` | Web Speech API voice commands (`"where are my keys"`, `"run demo 6"`, `"guide me"`, `"start navigation"`, `"emergency"`) |
+| `🎥 CAMERA` | Live webcam + lazy-loaded COCO-SSD object detector, metric depth estimation, `DICTATE: ON/OFF` auto-narration, and `IDENTIFY NOW` |
+| `🎙️ VOICE` | Web Speech API voice commands (`"what do you see"`, `"where are my keys"`, `"run demo 6"`, `"guide me"`, `"start navigation"`, `"emergency"`) |
 | `PRIVACY SHIELD` | Frosted ultrasonic sonar mode (expanding rings + echo blips) |
 | `LOW POWER` | Disables bloom/grain composer and caps DPR at 1 |
 

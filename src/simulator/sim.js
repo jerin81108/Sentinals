@@ -53,14 +53,20 @@ export function mountSimulator({ onExitToDeck, cursor, reducedMotion }) {
 
   let scenarios = null;
   let panels = null;
+  let cameraMode = null;
 
   const voice = createVoiceController({
     onStatus: (listening) => {
       root.querySelector('#btn-sim-voice')?.classList.toggle('is-active', listening);
     },
     onToast: (msg) => hud.showToast(msg),
-    onCommand: (cmd) => {
-      if (cmd.includes('key')) {
+    onCommand: async (cmd) => {
+      if (cmd.includes('what do you see') || cmd.includes('identify') || cmd.includes('look')) {
+        if (!cameraMode?.isActive()) {
+          await cameraMode?.start();
+        }
+        cameraMode?.identifyNow();
+      } else if (cmd.includes('key')) {
         scenarios?.runScenario(7);
       } else if (cmd.includes('demo 6') || cmd.includes('bus')) {
         scenarios?.runScenario(6);
@@ -107,14 +113,28 @@ export function mountSimulator({ onExitToDeck, cursor, reducedMotion }) {
     reducedMotion,
   });
 
-  const cameraMode = createCameraModeController({
+  cameraMode = createCameraModeController({
     overlayEl: root.querySelector('#camera-overlay'),
     videoEl: root.querySelector('#camera-video'),
     canvasEl: root.querySelector('#camera-canvas'),
     statusEl: root.querySelector('#camera-status'),
+    readoutEl: root.querySelector('#camera-readout'),
+    dictateBtn: root.querySelector('#camera-dictate-btn'),
+    identifyBtn: root.querySelector('#camera-identify-btn'),
     closeBtn: root.querySelector('#camera-close'),
     onDepth: (d) => slam.ingestCameraDepth(d),
-    onClose: () => root.querySelector('#btn-sim-camera')?.classList.remove('is-active'),
+    onDetections: (detections) => {
+      brain.setLiveCameraDetections(detections);
+    },
+    onDictate: (line, opts) => {
+      hud.showSpokenCaption(line);
+      voice.speak(line, opts);
+      brain.recordExternalDictation(line, 'Live Camera');
+    },
+    onClose: () => {
+      brain.setLiveCameraDetections(null);
+      root.querySelector('#btn-sim-camera')?.classList.remove('is-active');
+    },
   });
 
   // Top HUD button handlers
@@ -199,7 +219,8 @@ export function mountSimulator({ onExitToDeck, cursor, reducedMotion }) {
     } else if (k === 'm') {
       scenarios.dropCarriedObject();
     } else if (k === 'r') {
-      scenarios.runScanMode();
+      if (cameraMode.isActive()) cameraMode.identifyNow();
+      else scenarios.runScanMode();
     } else if (k === 'c') {
       scenarios.listenClapWhistle();
     } else if (k === 'v') {

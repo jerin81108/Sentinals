@@ -39,12 +39,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /\.(?:onnx|wasm)$/i,
+            urlPattern: /\.(?:onnx|wasm|json|bin)$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'sentinel-ml-models',
               expiration: {
-                maxEntries: 12,
+                maxEntries: 24,
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },

@@ -36,6 +36,7 @@ export function createSentinelBrain() {
   let heartRate = 72;
   let emergencyMode = false;
   let activeNavCue = null;
+  let liveCameraDetections = [];
 
   const entityCooldowns = new Map();
   const silenceLog = [];
@@ -64,6 +65,27 @@ export function createSentinelBrain() {
 
     setNavCue(cue) {
       activeNavCue = cue;
+    },
+
+    setLiveCameraDetections(detections) {
+      liveCameraDetections = Array.isArray(detections) ? detections : [];
+    },
+
+    recordExternalDictation(line, source = 'Live Camera') {
+      if (!line) return;
+      spokenCount++;
+      sentinelFeed.unshift(line);
+      if (sentinelFeed.length > 8) sentinelFeed.length = 8;
+      silenceLog.unshift({
+        ts: new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        entity: source,
+        dist: 'live',
+        bearing: 'ahead',
+        salience: '0.88',
+        decision: 'SPOKE',
+        reason: 'live camera identification',
+      });
+      if (silenceLog.length > 100) silenceLog.length = 100;
     },
 
     seedMemories(entities) {
@@ -126,6 +148,39 @@ export function createSentinelBrain() {
 
       const evaluated = [];
       let maxImminence = 0;
+
+      // Include live camera detections directly into perception when Camera Mode is active
+      for (let i = 0; i < liveCameraDetections.length; i++) {
+        const det = liveCameraDetections[i];
+        const dist = Math.max(0.3, det.depthM || 2.0);
+        const imminence = clamp(1 / (1 + dist * 0.48), 0.15, 0.96);
+        const isCamHazard = ['person', 'car', 'bicycle', 'motorcycle', 'bus', 'truck'].includes(det.label);
+        const actionable = isCamHazard ? 0.92 : 0.62;
+        const id = `cam-${det.label}`;
+        const prevAnnounced = entityCooldowns.get(id) ?? -Infinity;
+        const elapsedSince = now - prevAnnounced;
+        const redundancy = elapsedSince < BRAIN_CONFIG.entityCooldownMs
+          ? clamp(1 - elapsedSince / BRAIN_CONFIG.entityCooldownMs, 0.2, 0.9)
+          : 0;
+        const salience = clamp(imminence * actionable * (1 - redundancy), 0, 1);
+
+        if (imminence > maxImminence && isCamHazard) maxImminence = imminence;
+
+        evaluated.push({
+          id,
+          name: `${det.label} (cam)`,
+          category: 'camera',
+          dist,
+          bearing: det.bearing || 'ahead',
+          relAngle: det.relAngle || 0,
+          imminence,
+          actionability: actionable,
+          redundancy,
+          salience,
+          isCritical: isCamHazard && dist < 1.3,
+          cue: `${det.label}, ${dist.toFixed(1)} meters ${det.bearing || 'ahead'}.`,
+        });
+      }
 
       for (let i = 0; i < entities.length; i++) {
         const ent = entities[i];

@@ -277,10 +277,10 @@
   top: 66px;
   left: 14px;
   z-index: 26;
-  width: 260px;
+  width: 300px;
   border-radius: 12px;
   overflow: hidden;
-  background: rgba(7, 11, 21, 0.92);
+  background: rgba(7, 11, 21, 0.94);
   border: 1px solid var(--teal);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
@@ -310,6 +310,33 @@
   width: 100%;
   height: auto;
   display: block;
+}
+
+.camera-footer {
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.camera-readout {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.camera-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.camera-actions .hud-btn {
+  flex: 1;
+  text-align: center;
+  padding: 4px 6px;
+  font-size: 0.62rem;
 }
 
 .scenario-title-card {

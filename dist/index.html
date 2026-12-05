@@ -19,8 +19,8 @@
       href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rajdhani:wght@600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-DqGfO6FA.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D7SzLBzs.css">
+    <script type="module" crossorigin src="/assets/index-CuuzUoMu.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D0w0-OAI.css">
   <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
   <body>
     <!-- Initial Preloader -->
@@ -575,7 +575,7 @@
               <div class="close-thanks-block">
                 <div class="close-thanks">Thank you.</div>
                 <p class="close-tagline">Sentinel - silence-first, because attention is the scarce resource.</p>
-                <p class="close-credit">Lohith Sanju P (Sanju)</p>
+                <p class="close-credit">jerin</p>
                 <div class="close-actions">
                   <button type="button" class="btn-primary" data-launch-sim>LAUNCH SIMULATOR</button>
                 </div>
@@ -619,14 +619,21 @@
       <div id="sim-reticle" class="sim-reticle" aria-hidden="true">◉</div>
       <div id="hud-silence-dot" class="hud-silence-dot" aria-hidden="true">…</div>
 
-      <!-- Corner Camera Overlay (lazy-loaded YOLOv8 + MiDaS) -->
+      <!-- Corner Camera Overlay (lazy-loaded live object detection + dictation) -->
       <aside id="camera-overlay" class="camera-overlay" hidden aria-label="Live camera and detection overlay">
         <div class="camera-bar">
           <span id="camera-status">REAL ROOM · YOLOV8 MODEL LOADING…</span>
           <button type="button" id="camera-close" class="camera-close" aria-label="Close camera feed">✕</button>
         </div>
         <video id="camera-video" playsinline muted hidden></video>
-        <canvas id="camera-canvas" class="camera-canvas" width="260" height="175"></canvas>
+        <canvas id="camera-canvas" class="camera-canvas" width="300" height="200"></canvas>
+        <div class="camera-footer">
+          <div id="camera-readout" class="camera-readout">Initializing camera…</div>
+          <div class="camera-actions">
+            <button type="button" id="camera-dictate-btn" class="hud-btn is-active">DICTATE: ON</button>
+            <button type="button" id="camera-identify-btn" class="hud-btn">IDENTIFY NOW</button>
+          </div>
+        </div>
       </aside>
 
       <!-- Scenario Title Card -->
