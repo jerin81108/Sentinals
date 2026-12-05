@@ -6,6 +6,9 @@ const base = process.env.VITE_BASE || '/';
 
 export default defineConfig({
   base,
+  worker: {
+    format: 'es',
+  },
   optimizeDeps: {
     exclude: ['onnxruntime-web'],
   },

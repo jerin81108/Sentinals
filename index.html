@@ -2,15 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="SENTINEL — silence-first, because attention is the scarce resource. An on-device AI co-pilot for vision-impaired and blind pedestrians."
+      content="SENTINEL — silence-first, because attention is the scarce resource. Pitch deck and Dark Room Simulator."
     />
-    <meta name="theme-color" content="#070B15" />
+    <meta name="theme-color" content="#0b0d10" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>SENTINEL — Silence-First AI Co-Pilot</title>
 
-    <!-- Fallback webfonts matching the Bahnschrift / Segoe UI / Consolas / Serif-Italic spec -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -19,7 +21,7 @@
     />
   </head>
   <body>
-    <!-- Preloader -->
+    <!-- Initial Preloader -->
     <div id="preloader" class="preloader" aria-hidden="true">
       <div class="preloader-inner">
         <span class="preloader-label">watching...</span>
@@ -29,592 +31,821 @@
       </div>
     </div>
 
-    <!-- Custom Pointer (desktop fine-pointer only) -->
+    <!-- Route Transition Iris Overlay -->
+    <div id="route-iris" class="route-iris" aria-hidden="true">
+      <div class="iris-core"></div>
+      <div class="preloader-inner">
+        <span class="preloader-label">watching...</span>
+        <div class="preloader-track">
+          <div class="preloader-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Pointer -->
     <div class="cursor-dot" aria-hidden="true"></div>
     <div class="cursor-ring" aria-hidden="true"></div>
 
-    <!-- Fixed 3D Background Canvas (CSS gradient fallback if WebGL is unavailable) -->
-    <div class="bg-fallback" aria-hidden="true"></div>
-    <canvas id="bg-canvas" aria-hidden="true"></canvas>
-    <div class="bg-vignette" aria-hidden="true"></div>
+    <!-- ====================================================================
+         VIEW 1: PITCH DECK (/)
+         ==================================================================== -->
+    <div id="deck-view">
+      <div class="bg-fallback" aria-hidden="true"></div>
+      <canvas id="bg-canvas" aria-hidden="true"></canvas>
+      <div class="bg-vignette" aria-hidden="true"></div>
 
-    <!-- Fixed Global Chrome -->
-    <header class="hud" role="banner">
-      <div class="top-progress" aria-hidden="true">
-        <div class="top-progress-bar" id="top-progress-bar"></div>
+      <header class="hud" role="banner">
+        <div class="top-progress" aria-hidden="true">
+          <div class="top-progress-bar" id="top-progress-bar"></div>
+        </div>
+
+        <a href="/simulator" class="deck-run-pill" data-launch-sim aria-label="Run the Dark Room Simulator">
+          <span class="run-pill-dot" aria-hidden="true"></span>
+          <span>RUN IT</span>
+        </a>
+
+        <nav class="dot-nav" aria-label="Pitch deck section navigation">
+          <button class="dot-btn is-active" data-target="section-1" aria-label="01 The Problem" aria-current="true">
+            <span class="dot-tooltip">01 · Problem</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-2" aria-label="02 Proposed Solution">
+            <span class="dot-tooltip">02 · Solution</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-3" aria-label="03 Target Users">
+            <span class="dot-tooltip">03 · Users</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-4" aria-label="04 Technical Approach">
+            <span class="dot-tooltip">04 · Tech</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-5" aria-label="05 Market and Business Potential">
+            <span class="dot-tooltip">05 · Market</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-6" aria-label="06 Scalability and Future">
+            <span class="dot-tooltip">06 · Scale</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-7" aria-label="07 If We Had More Time">
+            <span class="dot-tooltip">07 · Next</span>
+            <span class="dot-pip"></span>
+          </button>
+          <button class="dot-btn" data-target="section-8" aria-label="08 Close">
+            <span class="dot-tooltip">08 · Close</span>
+            <span class="dot-pip"></span>
+          </button>
+        </nav>
+      </header>
+
+      <div class="hud-bottom" aria-hidden="true">
+        <div class="brand-mark">
+          <span class="brand-name">SENTINEL</span>
+          <span class="brand-sep">/</span>
+          <span class="brand-tagline">silence-first, because attention is the scarce resource</span>
+        </div>
+        <div class="section-counter" id="section-counter">01 / 08</div>
       </div>
 
-      <nav class="dot-nav" aria-label="Pitch deck section navigation">
-        <button class="dot-btn is-active" data-target="section-1" aria-label="01 The Problem" aria-current="true">
-          <span class="dot-tooltip">01 · Problem</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-2" aria-label="02 Proposed Solution">
-          <span class="dot-tooltip">02 · Solution</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-3" aria-label="03 Target Users">
-          <span class="dot-tooltip">03 · Users</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-4" aria-label="04 Technical Approach">
-          <span class="dot-tooltip">04 · Tech</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-5" aria-label="05 Market and Business Potential">
-          <span class="dot-tooltip">05 · Market</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-6" aria-label="06 Scalability and Future">
-          <span class="dot-tooltip">06 · Scale</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-7" aria-label="07 If We Had More Time">
-          <span class="dot-tooltip">07 · Next</span>
-          <span class="dot-pip"></span>
-        </button>
-        <button class="dot-btn" data-target="section-8" aria-label="08 Close">
-          <span class="dot-tooltip">08 · Close</span>
-          <span class="dot-pip"></span>
-        </button>
-      </nav>
-    </header>
+      <main id="deck">
+        <!-- 01 THE PROBLEM -->
+        <section class="deck-section" id="section-1" data-index="0" aria-labelledby="s1-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">01</span>
+              <span class="section-label">THE PROBLEM</span>
+            </div>
 
-    <div class="hud-bottom" aria-hidden="true">
-      <div class="brand-mark">
-        <span class="brand-name">SENTINEL</span>
-        <span class="brand-sep">/</span>
-        <span class="brand-tagline">silence-first, because attention is the scarce resource</span>
-      </div>
-      <div class="section-counter" id="section-counter">01 / 08</div>
+            <div class="section-hero">
+              <h1 class="section-title" id="s1-title">
+                <span class="title-line"><span>2.2 billion people walk a world</span></span>
+                <span class="title-line"><span class="accent-teal">built for eyes.</span></span>
+              </h1>
+              <p class="section-sub">
+                Every commute is a sequence of gambles - crossing, catching, finding, turning. Sound and memory are doing all the seeing for them.
+              </p>
+            </div>
+
+            <div class="grid-3 stat-grid">
+              <article class="card glow-card accent-top-teal">
+                <div class="stat-value text-teal" data-count="2.2" data-decimals="1" data-suffix="B">2.2B</div>
+                <div class="stat-label">PEOPLE</div>
+                <p class="card-copy">live with a vision impairment worldwide (WHO).</p>
+              </article>
+
+              <article class="card glow-card accent-top-violet">
+                <div class="stat-value text-violet" data-count="36" data-decimals="0" data-suffix="M">36M</div>
+                <div class="stat-label">ARE BLIND</div>
+                <p class="card-copy">the world they share is not designed for them at all.</p>
+              </article>
+
+              <article class="card glow-card accent-top-danger">
+                <div class="stat-value text-danger" data-count="0" data-decimals="0" data-suffix="">0</div>
+                <div class="stat-label">EFFECTIVE TOOLS</div>
+                <p class="card-copy">incumbent apps narrate noise - reactive, exhausting, ignored.</p>
+              </article>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-teal">THE REAL SCARCITY IS NOT SIGHT.</span>
+              <span class="banner-rest">IT IS ATTENTION.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 02 PROPOSED SOLUTION -->
+        <section class="deck-section" id="section-2" data-index="1" aria-labelledby="s2-title">
+          <div class="section-inner">
+            <div class="section-header-row">
+              <div class="section-header">
+                <span class="section-num">02</span>
+                <span class="section-label">PROPOSED SOLUTION</span>
+              </div>
+
+              <div class="mode-switch-wrap">
+                <div class="mode-toggle" role="group" aria-label="Simulation mode toggle">
+                  <button type="button" class="mode-btn" id="btn-narrator" aria-pressed="false">NARRATOR MODE</button>
+                  <span class="mode-slash" aria-hidden="true">/</span>
+                  <button type="button" class="mode-btn is-active" id="btn-sentinel" aria-pressed="true">SENTINEL MODE</button>
+                </div>
+                <div class="mode-feed" id="mode-feed" aria-live="polite">
+                  <div class="narrator-bubbles" aria-hidden="true">
+                    <span class="noise-bubble b1">Car approaching 14m...</span>
+                    <span class="noise-bubble b2">Bench on left...</span>
+                    <span class="noise-bubble b3">Sign: Coffee Shop...</span>
+                    <span class="noise-bubble b4">Person walking 6m...</span>
+                    <span class="noise-bubble b5">Tree branch ahead...</span>
+                  </div>
+                  <div class="sentinel-signal">
+                    <span class="signal-dot"></span>
+                    <span>1 EVENT SURFACED: STEP DOWN · 1.4M · 1 PULSE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s2-title">
+                <span class="title-line"><span>Sentinel - the co-pilot that only</span></span>
+                <span class="title-line"><span class="accent-teal">speaks when it matters.</span></span>
+              </h2>
+              <p class="section-sub">
+                We scored every event in the world by imminence x actionability x redundancy, surfaced only the one that matters, and logged the rest. Nothing narrated. Everything watched.
+              </p>
+            </div>
+
+            <div class="pipeline" id="s2-pipeline" aria-label="Salience pipeline">
+              <div class="pipe-chip pipe-teal" data-step="0">WATCH</div>
+              <span class="pipe-arrow" aria-hidden="true">&gt;</span>
+              <div class="pipe-chip pipe-amber" data-step="1">SCORE</div>
+              <span class="pipe-arrow" aria-hidden="true">&gt;</span>
+              <div class="pipe-chip pipe-dark" data-step="2">DECIDE</div>
+              <span class="pipe-arrow" aria-hidden="true">&gt;</span>
+              <div class="pipe-chip pipe-dark" data-step="3">ACT</div>
+              <span class="pipe-arrow" aria-hidden="true">&gt;</span>
+              <div class="pipe-chip pipe-violet is-highlighted" data-step="4">SILENCE</div>
+            </div>
+
+            <div class="grid-4 domain-grid">
+              <article class="card glow-card accent-top-teal domain-card">
+                <div class="domain-tag text-teal">01 // SAFETY</div>
+                <h3 class="card-heading">GUARDIAN</h3>
+                <p class="card-mono">TRAFFIC / OBSTACLES / PATHS</p>
+              </article>
+
+              <article class="card glow-card accent-top-violet domain-card">
+                <div class="domain-tag text-violet">02 // SPATIAL</div>
+                <h3 class="card-heading">MEMORY</h3>
+                <p class="card-mono">KEYS / SLAM / RECALL</p>
+              </article>
+
+              <article class="card glow-card accent-top-amber domain-card">
+                <div class="domain-tag text-amber">03 // HUMAN</div>
+                <h3 class="card-heading">SOCIAL</h3>
+                <p class="card-mono">REMOTE PILOT / LANGUAGE</p>
+              </article>
+
+              <article class="card glow-card accent-top-teal domain-card">
+                <div class="domain-tag text-teal">04 // VITALS</div>
+                <h3 class="card-heading">HEALTH</h3>
+                <p class="card-mono">HEART RATE / MEDS</p>
+              </article>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-teal">ONE BRAIN. FOUR DOMAINS.</span>
+              <span class="banner-rest">SILENCE WHEN IT MATTERS.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 03 TARGET USERS -->
+        <section class="deck-section" id="section-3" data-index="2" aria-labelledby="s3-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">03</span>
+              <span class="section-label">TARGET USERS</span>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s3-title">
+                <span class="title-line"><span>Three users the market ignores.</span></span>
+              </h2>
+              <p class="section-sub">
+                Point-at-it apps were built for the moments you already notice. Our users miss the moment entirely.
+              </p>
+            </div>
+
+            <div class="grid-3 user-grid">
+              <article class="card glow-card accent-top-violet user-card">
+                <div class="user-top">
+                  <span class="user-badge badge-violet">1</span>
+                  <span class="user-cohort text-violet">36M</span>
+                </div>
+                <h3 class="card-heading">TOTALLY BLIND</h3>
+                <p class="card-copy">
+                  Guided by sound and memory alone. Haptic-first means no ear fatigue, and no mute button on their only lifeline.
+                </p>
+              </article>
+
+              <article class="card glow-card accent-top-teal user-card">
+                <div class="user-top">
+                  <span class="user-badge badge-teal">2</span>
+                  <span class="user-cohort text-teal">2.2B</span>
+                </div>
+                <h3 class="card-heading">VISION IMPAIRED</h3>
+                <p class="card-copy">
+                  Proactive kerbs, crowds and traffic - warnings that arrive before the hazard does, not after you stumble.
+                </p>
+              </article>
+
+              <article class="card glow-card accent-top-amber user-card">
+                <div class="user-top">
+                  <span class="user-badge badge-amber">3</span>
+                  <span class="user-cohort text-amber">CARE</span>
+                </div>
+                <h3 class="card-heading">AGEING SENIORS</h3>
+                <p class="card-copy">
+                  Age-related vision loss plus memory and medication support. Ambient, silent care that hides in the background.
+                </p>
+              </article>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-amber">THE FOURTH USER IS EVERYONE:</span>
+              <span class="banner-rest">hands-free nav, translation, ambient awareness - accessible for all.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 04 TECHNICAL APPROACH -->
+        <section class="deck-section" id="section-4" data-index="3" aria-labelledby="s4-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">04</span>
+              <span class="section-label">TECHNICAL APPROACH</span>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s4-title">
+                <span class="title-line"><span>On-device AI. Privacy by physics.</span></span>
+              </h2>
+              <p class="section-sub">
+                Works fully offline in the browser today - camera, YOLO, depth, SLAM, haptics, voice, all on-device. A server is a liability, not a feature.
+              </p>
+            </div>
+
+            <div class="tech-layout">
+              <div class="tech-tiles">
+                <article class="card glow-card tech-tile accent-top-teal">
+                  <span class="tile-dot dot-teal"></span>
+                  <div>
+                    <h3 class="tile-name">YOLOv8-nano</h3>
+                    <p class="tile-desc">detection via WASM</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-teal">
+                  <span class="tile-dot dot-teal"></span>
+                  <div>
+                    <h3 class="tile-name">MiDaS v3.0</h3>
+                    <p class="tile-desc">depth in real meters</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-violet">
+                  <span class="tile-dot dot-violet"></span>
+                  <div>
+                    <h3 class="tile-name">Visual SLAM-lite</h3>
+                    <p class="tile-desc">dead reckoning + loops</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-amber">
+                  <span class="tile-dot dot-amber"></span>
+                  <div>
+                    <h3 class="tile-name">Kinesthesis</h3>
+                    <p class="tile-desc">approach from physics</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-violet">
+                  <span class="tile-dot dot-violet"></span>
+                  <div>
+                    <h3 class="tile-name">Salience brain</h3>
+                    <p class="tile-desc">imminence x actionability</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-amber">
+                  <span class="tile-dot dot-amber"></span>
+                  <div>
+                    <h3 class="tile-name">Haptics + voice</h3>
+                    <p class="tile-desc">belt pulses; one line</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-teal">
+                  <span class="tile-dot dot-teal"></span>
+                  <div>
+                    <h3 class="tile-name">PWA + Capacitor</h3>
+                    <p class="tile-desc">offline-first, installable</p>
+                  </div>
+                </article>
+                <article class="card glow-card tech-tile accent-top-violet">
+                  <span class="tile-dot dot-violet"></span>
+                  <div>
+                    <h3 class="tile-name">Privacy default</h3>
+                    <p class="tile-desc">never leaves the phone</p>
+                  </div>
+                </article>
+              </div>
+
+              <div class="terminal-wrap">
+                <div class="card glow-card terminal-card accent-top-teal">
+                  <div class="terminal-bar">
+                    <div class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span class="terminal-title">THE WHOLE BRAIN, IN 7 LINES</span>
+                  </div>
+                  <pre class="terminal-code" id="salience-code" aria-label="7 lines of salience loop pseudocode"><code></code></pre>
+                </div>
+
+                <div class="status-chip">
+                  <span class="status-pill">23/23 SMOKE TESTS GREEN</span>
+                  <span class="status-meta">live PWA · runs on a phone today</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-footer-row">
+              <footer class="section-banner">
+                <span class="banner-lead text-teal">PRIVACY BY PHYSICS:</span>
+                <span class="banner-rest">the camera is the only sensor, and nothing leaves the phone.</span>
+              </footer>
+              <button type="button" class="btn-ghost" data-launch-sim>Try the simulator &rarr;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 MARKET & BUSINESS POTENTIAL -->
+        <section class="deck-section" id="section-5" data-index="4" aria-labelledby="s5-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">05</span>
+              <span class="section-label">MARKET &amp; BUSINESS POTENTIAL</span>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s5-title">
+                <span class="title-line"><span>The biggest unmet need in</span></span>
+                <span class="title-line"><span class="accent-teal">disability tech.</span></span>
+              </h2>
+              <p class="section-sub">
+                Huge affected population, near-zero competing solutions with this privacy posture. Sentinel sells the thing incumbents cannot print: attention saved.
+              </p>
+            </div>
+
+            <div class="grid-3 rev-grid">
+              <article class="card glow-card accent-top-teal rev-card">
+                <div class="rev-index text-teal">01</div>
+                <h3 class="card-heading">FREEMIUM APP</h3>
+                <p class="card-copy">subscription tier for nav + voice + remote pilot</p>
+              </article>
+              <article class="card glow-card accent-top-amber rev-card">
+                <div class="rev-index text-amber">02</div>
+                <h3 class="card-heading">HAPTIC BELT</h3>
+                <p class="card-copy">hardware margin, like WeWALK - but smarter</p>
+              </article>
+              <article class="card glow-card accent-top-violet rev-card">
+                <div class="rev-index text-violet">03</div>
+                <h3 class="card-heading">B2B + NETWORK</h3>
+                <p class="card-copy">transit / airports / enterprise + remote-pilot take rate</p>
+              </article>
+            </div>
+
+            <div class="grid-3 market-stats">
+              <article class="card glow-card accent-top-teal market-stat-card">
+                <div class="stat-value text-teal" data-count="2.2" data-decimals="1" data-suffix="B">2.2B</div>
+                <div class="stat-label">AFFECTED PEOPLE</div>
+                <p class="card-copy">the world population living with vision impairment (WHO).</p>
+              </article>
+              <article class="card glow-card accent-top-amber market-stat-card">
+                <div class="stat-value text-amber" data-count="411" data-decimals="0" data-prefix="$" data-suffix="B">$411B</div>
+                <div class="stat-label">ANNUAL COST</div>
+                <p class="card-copy">of untreated vision loss in lost productivity (WHO).</p>
+              </article>
+              <article class="card glow-card accent-top-violet market-stat-card">
+                <div class="stat-value text-violet" data-count="1" data-decimals="0" data-prefix="<" data-suffix="%">&lt;1%</div>
+                <div class="stat-label">SERVED</div>
+                <p class="card-copy">of this market gets a product that anticipates instead of narrates.</p>
+              </article>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-teal">PRIVACY IS THE MOAT:</span>
+              <span class="banner-rest">on-device AI = zero data cost, zero compliance burden, zero cloud bill.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 06 SCALABILITY & FUTURE -->
+        <section class="deck-section" id="section-6" data-index="5" aria-labelledby="s6-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">06</span>
+              <span class="section-label">SCALABILITY &amp; FUTURE</span>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s6-title">
+                <span class="title-line"><span>Prototype proven. Field is the last mile.</span></span>
+              </h2>
+              <p class="section-sub">
+                One salience brain across every sensor, language and city. The codebase scales by adding input channels, not infrastructure.
+              </p>
+            </div>
+
+            <div class="roadmap-wrap">
+              <div class="roadmap-track" aria-hidden="true">
+                <div class="roadmap-line" id="roadmap-line"></div>
+              </div>
+
+              <div class="grid-3 roadmap-grid">
+                <article class="card glow-card accent-top-teal roadmap-card">
+                  <div class="roadmap-badge badge-ring-teal">NOW</div>
+                  <h3 class="card-heading">SHIPPED</h3>
+                  <p class="card-copy">Live PWA, 23/23 tests, demo recordings, competitive teardown of 15+ products. Salience-first works today.</p>
+                </article>
+                <article class="card glow-card accent-top-amber roadmap-card">
+                  <div class="roadmap-badge badge-ring-amber">NEXT</div>
+                  <h3 class="card-heading">FIELD</h3>
+                  <p class="card-copy">20 blind users, 4 weeks, real streets. Measure attention-saved vs. narrator apps. Hardware belt + LiDAR phone.</p>
+                </article>
+                <article class="card glow-card accent-top-violet roadmap-card">
+                  <div class="roadmap-badge badge-ring-violet">SCALE</div>
+                  <h3 class="card-heading">PLATFORM</h3>
+                  <p class="card-copy">Remote-pilot network, EN-Hindi (prototyped) and more languages, transit/enterprise integrations, iOS ports.</p>
+                </article>
+              </div>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-teal">THE DIFFERENTIATOR IS SHIPPED:</span>
+              <span class="banner-rest">salience before speech. The field is the last mile.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 07 IF WE HAD MORE TIME -->
+        <section class="deck-section" id="section-7" data-index="6" aria-labelledby="s7-title">
+          <div class="section-inner">
+            <div class="section-header">
+              <span class="section-num">07</span>
+              <span class="section-label">IF WE HAD MORE TIME</span>
+            </div>
+
+            <div class="section-hero">
+              <h2 class="section-title" id="s7-title">
+                <span class="title-line"><span>What we would build next.</span></span>
+              </h2>
+              <p class="section-sub">
+                The hardest part - silence-first salience - is already shipped. An extra round takes it from prototype to field-ready.
+              </p>
+            </div>
+
+            <div class="grid-2x2 next-grid">
+              <article class="card glow-card accent-left-amber next-card">
+                <h3 class="card-heading">REAL HARDWARE</h3>
+                <p class="card-copy">Haptic belt + LiDAR phone. Test real-world pulses on real streets, not a browser mock.</p>
+              </article>
+              <article class="card glow-card accent-left-teal next-card">
+                <h3 class="card-heading">OFFLINE SPEECH</h3>
+                <p class="card-copy">On-device STT in more languages. Kill the browser dependency for voice input.</p>
+              </article>
+              <article class="card glow-card accent-left-violet next-card">
+                <h3 class="card-heading">EDGE CAMERAS</h3>
+                <p class="card-copy">Tuned detection that runs on low-cost hardware, not just flagship phones.</p>
+              </article>
+              <article class="card glow-card accent-left-teal next-card">
+                <h3 class="card-heading">SOCIAL LAYER</h3>
+                <p class="card-copy">End-to-end remote-pilot network + Memory Palace v2 for shared, trusted care.</p>
+              </article>
+            </div>
+
+            <footer class="section-banner">
+              <span class="banner-lead text-amber">BENCHMARK THE SILENCE:</span>
+              <span class="banner-rest">publish attention-saved vs. Seeing AI / Lookout - the number no one can print.</span>
+            </footer>
+          </div>
+        </section>
+
+        <!-- 08 CLOSE -->
+        <section class="deck-section close-section" id="section-8" data-index="7" aria-labelledby="s8-title">
+          <div class="close-edge-top" aria-hidden="true"></div>
+          <div class="section-inner close-inner">
+            <div class="section-header">
+              <span class="section-num">08</span>
+              <span class="section-label">CLOSE</span>
+            </div>
+
+            <blockquote class="close-quote" id="s8-title">
+              <span class="title-line"><span>"The best accessibility feature is</span></span>
+              <span class="title-line"><span class="accent-teal">one you never notice working."</span></span>
+            </blockquote>
+
+            <div class="close-bottom-row">
+              <div class="close-thanks-block">
+                <div class="close-thanks">Thank you.</div>
+                <p class="close-tagline">Sentinel - silence-first, because attention is the scarce resource.</p>
+                <p class="close-credit">jerin</p>
+                <div class="close-actions">
+                  <button type="button" class="btn-primary" data-launch-sim>LAUNCH SIMULATOR</button>
+                </div>
+              </div>
+
+              <a class="card glow-card qr-card accent-top-teal" href="/simulator" data-launch-sim>
+                <div class="qr-frame">
+                  <img
+                    src="/qr.png"
+                    alt="QR code linking to the in-app Sentinel Dark Room Simulator at /simulator"
+                    width="136"
+                    height="136"
+                  />
+                </div>
+                <span class="qr-label">scan to run it</span>
+                <span class="qr-url" id="deck-qr-url">/simulator</span>
+              </a>
+            </div>
+          </div>
+          <div class="close-edge-bottom" aria-hidden="true"></div>
+        </section>
+      </main>
     </div>
 
-    <!-- Main 8-Section Scroll Deck -->
-    <main id="deck">
-      <!-- 01 THE PROBLEM -->
-      <section class="deck-section" id="section-1" data-index="0" aria-labelledby="s1-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">01</span>
-            <span class="section-label">THE PROBLEM</span>
-          </div>
+    <!-- ====================================================================
+         VIEW 2: THE DARK ROOM SIMULATOR (/simulator)
+         ==================================================================== -->
+    <div id="sim-view" class="sim-view" hidden>
+      <!-- Screen-reader live mirror for Sentinel's SPOKEN lines -->
+      <div id="sim-aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-          <div class="section-hero">
-            <h1 class="section-title" id="s1-title">
-              <span class="title-line"><span>2.2 billion people walk a world</span></span>
-              <span class="title-line"><span class="accent-teal">built for eyes.</span></span>
-            </h1>
-            <p class="section-sub">
-              Every commute is a sequence of gambles - crossing, catching, finding, turning. Sound and memory are doing all the seeing for them.
-            </p>
-          </div>
+      <!-- 3D Plaza / 2D Fallback Viewport -->
+      <div id="sim-viewport" class="sim-viewport" role="region" aria-label="Dark Room 3D Simulator"></div>
 
-          <div class="grid-3 stat-grid">
-            <article class="card glow-card accent-top-teal">
-              <div class="stat-value text-teal" data-count="2.2" data-decimals="1" data-suffix="B">2.2B</div>
-              <div class="stat-label">PEOPLE</div>
-              <p class="card-copy">live with a vision impairment worldwide (WHO).</p>
-            </article>
+      <!-- Privacy Shield Frosted Ultrasonic Overlay -->
+      <div id="privacy-shield-overlay" class="privacy-shield-overlay" hidden>
+        <div class="privacy-banner">PRIVACY SHIELD ACTIVE — Camera off — Ultrasonic mode</div>
+      </div>
 
-            <article class="card glow-card accent-top-violet">
-              <div class="stat-value text-violet" data-count="36" data-decimals="0" data-suffix="M">36M</div>
-              <div class="stat-label">ARE BLIND</div>
-              <p class="card-copy">the world they share is not designed for them at all.</p>
-            </article>
+      <!-- Central Reticle + Silence Indicator -->
+      <div id="sim-reticle" class="sim-reticle" aria-hidden="true">◉</div>
+      <div id="hud-silence-dot" class="hud-silence-dot" aria-hidden="true">…</div>
 
-            <article class="card glow-card accent-top-danger">
-              <div class="stat-value text-danger" data-count="0" data-decimals="0" data-suffix="">0</div>
-              <div class="stat-label">EFFECTIVE TOOLS</div>
-              <p class="card-copy">incumbent apps narrate noise - reactive, exhausting, ignored.</p>
-            </article>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-teal">THE REAL SCARCITY IS NOT SIGHT.</span>
-            <span class="banner-rest">IT IS ATTENTION.</span>
-          </footer>
+      <!-- Corner Camera Overlay (lazy-loaded YOLOv8 + MiDaS) -->
+      <aside id="camera-overlay" class="camera-overlay" hidden aria-label="Live camera and detection overlay">
+        <div class="camera-bar">
+          <span id="camera-status">REAL ROOM · YOLOV8 MODEL LOADING…</span>
+          <button type="button" id="camera-close" class="camera-close" aria-label="Close camera feed">✕</button>
         </div>
-      </section>
+        <video id="camera-video" playsinline muted hidden></video>
+        <canvas id="camera-canvas" class="camera-canvas" width="260" height="175"></canvas>
+      </aside>
 
-      <!-- 02 PROPOSED SOLUTION -->
-      <section class="deck-section" id="section-2" data-index="1" aria-labelledby="s2-title">
-        <div class="section-inner">
-          <div class="section-header-row">
-            <div class="section-header">
-              <span class="section-num">02</span>
-              <span class="section-label">PROPOSED SOLUTION</span>
-            </div>
+      <!-- Scenario Title Card -->
+      <div id="scenario-title-card" class="scenario-title-card" hidden>
+        <div class="sc-title"></div>
+        <div class="sc-timeline"></div>
+        <div class="sc-summary"></div>
+      </div>
 
-            <!-- Silence micro-moment toggle -->
-            <div class="mode-switch-wrap">
-              <div class="mode-toggle" role="group" aria-label="Simulation mode toggle">
-                <button type="button" class="mode-btn" id="btn-narrator" aria-pressed="false">
-                  NARRATOR MODE
-                </button>
-                <span class="mode-slash" aria-hidden="true">/</span>
-                <button type="button" class="mode-btn is-active" id="btn-sentinel" aria-pressed="true">
-                  SENTINEL MODE
-                </button>
-              </div>
-              <div class="mode-feed" id="mode-feed" aria-live="polite">
-                <div class="narrator-bubbles" aria-hidden="true">
-                  <span class="noise-bubble b1">Car approaching 14m...</span>
-                  <span class="noise-bubble b2">Bench on left...</span>
-                  <span class="noise-bubble b3">Sign: Coffee Shop...</span>
-                  <span class="noise-bubble b4">Person walking 6m...</span>
-                  <span class="noise-bubble b5">Tree branch ahead...</span>
-                </div>
-                <div class="sentinel-signal">
-                  <span class="signal-dot"></span>
-                  <span>1 EVENT SURFACED: STEP DOWN · 1.4M · 1 PULSE</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section-hero">
-            <h2 class="section-title" id="s2-title">
-              <span class="title-line"><span>Sentinel - the co-pilot that only</span></span>
-              <span class="title-line"><span class="accent-teal">speaks when it matters.</span></span>
-            </h2>
-            <p class="section-sub">
-              We scored every event in the world by imminence x actionability x redundancy, surfaced only the one that matters, and logged the rest. Nothing narrated. Everything watched.
-            </p>
-          </div>
-
-          <div class="pipeline" id="s2-pipeline" aria-label="Salience pipeline">
-            <div class="pipe-chip pipe-teal" data-step="0">WATCH</div>
-            <span class="pipe-arrow" aria-hidden="true">&gt;</span>
-            <div class="pipe-chip pipe-amber" data-step="1">SCORE</div>
-            <span class="pipe-arrow" aria-hidden="true">&gt;</span>
-            <div class="pipe-chip pipe-dark" data-step="2">DECIDE</div>
-            <span class="pipe-arrow" aria-hidden="true">&gt;</span>
-            <div class="pipe-chip pipe-dark" data-step="3">ACT</div>
-            <span class="pipe-arrow" aria-hidden="true">&gt;</span>
-            <div class="pipe-chip pipe-violet is-highlighted" data-step="4">SILENCE</div>
-          </div>
-
-          <div class="grid-4 domain-grid">
-            <article class="card glow-card accent-top-teal domain-card">
-              <div class="domain-tag text-teal">01 // SAFETY</div>
-              <h3 class="card-heading">GUARDIAN</h3>
-              <p class="card-mono">TRAFFIC / OBSTACLES / PATHS</p>
-            </article>
-
-            <article class="card glow-card accent-top-violet domain-card">
-              <div class="domain-tag text-violet">02 // SPATIAL</div>
-              <h3 class="card-heading">MEMORY</h3>
-              <p class="card-mono">KEYS / SLAM / RECALL</p>
-            </article>
-
-            <article class="card glow-card accent-top-amber domain-card">
-              <div class="domain-tag text-amber">03 // HUMAN</div>
-              <h3 class="card-heading">SOCIAL</h3>
-              <p class="card-mono">REMOTE PILOT / LANGUAGE</p>
-            </article>
-
-            <article class="card glow-card accent-top-teal domain-card">
-              <div class="domain-tag text-teal">04 // VITALS</div>
-              <h3 class="card-heading">HEALTH</h3>
-              <p class="card-mono">HEART RATE / MEDS</p>
-            </article>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-teal">ONE BRAIN. FOUR DOMAINS.</span>
-            <span class="banner-rest">SILENCE WHEN IT MATTERS.</span>
-          </footer>
+      <!-- Top HUD Bar -->
+      <header class="sim-topbar" role="banner">
+        <div class="sim-hud-left">
+          <span class="sim-wordmark">SENTINEL</span>
+          <span class="sim-privacy-note">nothing leaves your device</span>
+          <span class="hud-chip is-teal">GUARDIAN · ACTIVE</span>
+          <span class="hud-chip" id="hud-hr">♥ 72 bpm</span>
+          <span class="hud-chip" id="hud-sensor">SENSOR: CAMERA+ULTRASOUND</span>
+          <button type="button" class="hud-btn" id="hud-loc" title="Click for SLAM-lite readout">📍 ACQUIRING</button>
+          <span class="hud-chip" id="hud-haptics">vibrating 0</span>
         </div>
-      </section>
 
-      <!-- 03 TARGET USERS -->
-      <section class="deck-section" id="section-3" data-index="2" aria-labelledby="s3-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">03</span>
-            <span class="section-label">TARGET USERS</span>
-          </div>
-
-          <div class="section-hero">
-            <h2 class="section-title" id="s3-title">
-              <span class="title-line"><span>Three users the market ignores.</span></span>
-            </h2>
-            <p class="section-sub">
-              Point-at-it apps were built for the moments you already notice. Our users miss the moment entirely.
-            </p>
-          </div>
-
-          <div class="grid-3 user-grid">
-            <article class="card glow-card accent-top-violet user-card">
-              <div class="user-top">
-                <span class="user-badge badge-violet">1</span>
-                <span class="user-cohort text-violet">36M</span>
-              </div>
-              <h3 class="card-heading">TOTALLY BLIND</h3>
-              <p class="card-copy">
-                Guided by sound and memory alone. Haptic-first means no ear fatigue, and no mute button on their only lifeline.
-              </p>
-            </article>
-
-            <article class="card glow-card accent-top-teal user-card">
-              <div class="user-top">
-                <span class="user-badge badge-teal">2</span>
-                <span class="user-cohort text-teal">2.2B</span>
-              </div>
-              <h3 class="card-heading">VISION IMPAIRED</h3>
-              <p class="card-copy">
-                Proactive kerbs, crowds and traffic - warnings that arrive before the hazard does, not after you stumble.
-              </p>
-            </article>
-
-            <article class="card glow-card accent-top-amber user-card">
-              <div class="user-top">
-                <span class="user-badge badge-amber">3</span>
-                <span class="user-cohort text-amber">CARE</span>
-              </div>
-              <h3 class="card-heading">AGEING SENIORS</h3>
-              <p class="card-copy">
-                Age-related vision loss plus memory and medication support. Ambient, silent care that hides in the background.
-              </p>
-            </article>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-amber">THE FOURTH USER IS EVERYONE:</span>
-            <span class="banner-rest">hands-free nav, translation, ambient awareness - accessible for all.</span>
-          </footer>
+        <div class="sim-hud-right">
+          <button type="button" class="hud-btn" id="btn-sim-camera">🎥 CAMERA</button>
+          <button type="button" class="hud-btn" id="btn-sim-voice">🎙️ VOICE</button>
+          <button type="button" class="hud-btn" id="btn-sim-privacy">PRIVACY SHIELD</button>
+          <button type="button" class="hud-btn" id="btn-sim-lowpower">LOW POWER</button>
+          <button type="button" class="hud-btn" id="btn-sim-help" aria-label="Help and controls">?</button>
+          <button type="button" class="hud-btn is-exit" id="btn-sim-exit">EXIT TO DECK</button>
         </div>
-      </section>
+      </header>
 
-      <!-- 04 TECHNICAL APPROACH -->
-      <section class="deck-section" id="section-4" data-index="3" aria-labelledby="s4-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">04</span>
-            <span class="section-label">TECHNICAL APPROACH</span>
+      <div id="hud-loc-detail" class="loc-detail-banner" hidden></div>
+
+      <!-- Left & Right HUD Panels -->
+      <main class="sim-panels-wrap">
+        <!-- Left: WHAT I PERCEIVE + Haptic Belt -->
+        <section class="sim-panel sim-left-col" aria-label="What Sentinel perceives">
+          <div class="panel-heading">
+            <span>WHAT I PERCEIVE</span>
+            <span class="text-amber">SALIENCE</span>
+          </div>
+          <ul id="perceive-list" class="perceive-list"></ul>
+          <div class="belt-card">
+            <div id="belt-visualizer" class="belt-visualizer" aria-label="8-node haptic belt visualizer"></div>
+            <p class="belt-caption">8-NODE HAPTIC BELT<br />Press B to pair BLE<br />Directional pulses</p>
+          </div>
+        </section>
+
+        <!-- Right: 6-Tab Panel -->
+        <section class="sim-panel sim-right-col" aria-label="Sentinel telemetry and controls">
+          <div class="sim-counters-row">
+            <span class="sim-counter-pill text-amber" id="count-spoken">0 SPOKEN</span>
+            <span class="sim-counter-pill text-teal" id="count-detected">0 DETECTED</span>
+            <span class="sim-counter-pill text-violet" id="count-silent">0 KEPT SILENT</span>
           </div>
 
-          <div class="section-hero">
-            <h2 class="section-title" id="s4-title">
-              <span class="title-line"><span>On-device AI. Privacy by physics.</span></span>
-            </h2>
-            <p class="section-sub">
-              Works fully offline in the browser today - camera, YOLO, depth, SLAM, haptics, voice, all on-device. A server is a liability, not a feature.
-            </p>
+          <div class="sim-tabs-bar" role="tablist" aria-label="Simulator inspector tabs">
+            <button type="button" class="sim-tab-btn is-active" role="tab" aria-selected="true" data-tab="pitch">PITCH</button>
+            <button type="button" class="sim-tab-btn" role="tab" aria-selected="false" data-tab="log">SILENCE LOG</button>
+            <button type="button" class="sim-tab-btn" role="tab" aria-selected="false" data-tab="memory">MEMORY PALACE</button>
+            <button type="button" class="sim-tab-btn" role="tab" aria-selected="false" data-tab="pilot">REMOTE PILOT</button>
+            <button type="button" class="sim-tab-btn" role="tab" aria-selected="false" data-tab="health">HEALTH</button>
+            <button type="button" class="sim-tab-btn" role="tab" aria-selected="false" data-tab="help">HELP</button>
           </div>
 
-          <div class="tech-layout">
-            <div class="tech-tiles">
-              <article class="card glow-card tech-tile accent-top-teal">
-                <span class="tile-dot dot-teal"></span>
-                <div>
-                  <h3 class="tile-name">YOLOv8-nano</h3>
-                  <p class="tile-desc">detection via WASM</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-teal">
-                <span class="tile-dot dot-teal"></span>
-                <div>
-                  <h3 class="tile-name">MiDaS v3.0</h3>
-                  <p class="tile-desc">depth in real meters</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-violet">
-                <span class="tile-dot dot-violet"></span>
-                <div>
-                  <h3 class="tile-name">Visual SLAM-lite</h3>
-                  <p class="tile-desc">dead reckoning + loops</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-amber">
-                <span class="tile-dot dot-amber"></span>
-                <div>
-                  <h3 class="tile-name">Kinesthesis</h3>
-                  <p class="tile-desc">approach from physics</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-violet">
-                <span class="tile-dot dot-violet"></span>
-                <div>
-                  <h3 class="tile-name">Salience brain</h3>
-                  <p class="tile-desc">imminence x actionability</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-amber">
-                <span class="tile-dot dot-amber"></span>
-                <div>
-                  <h3 class="tile-name">Haptics + voice</h3>
-                  <p class="tile-desc">belt pulses; one line</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-teal">
-                <span class="tile-dot dot-teal"></span>
-                <div>
-                  <h3 class="tile-name">PWA + Capacitor</h3>
-                  <p class="tile-desc">offline-first, installable</p>
-                </div>
-              </article>
-
-              <article class="card glow-card tech-tile accent-top-violet">
-                <span class="tile-dot dot-violet"></span>
-                <div>
-                  <h3 class="tile-name">Privacy default</h3>
-                  <p class="tile-desc">never leaves the phone</p>
-                </div>
-              </article>
-            </div>
-
-            <div class="terminal-wrap">
-              <div class="card glow-card terminal-card accent-top-teal">
-                <div class="terminal-bar">
-                  <div class="terminal-dots" aria-hidden="true">
-                    <span></span><span></span><span></span>
+          <div class="sim-tab-scroll" data-lenis-panel>
+            <div>
+              <!-- PITCH TAB -->
+              <div class="sim-tab-panel" data-panel="pitch">
+                <p class="pitch-lead">
+                  Every event. Every decision. That's the difference between an AI that narrates the street and one that saves you from it.
+                </p>
+                <div class="compare-grid">
+                  <div class="compare-box">
+                    <h4 class="text-amber">NARRATOR APP (SPAM)</h4>
+                    <ul id="narrator-feed-list"></ul>
                   </div>
-                  <span class="terminal-title">THE WHOLE BRAIN, IN 7 LINES</span>
+                  <div class="compare-box">
+                    <h4 class="text-teal">SENTINEL (SILENCE-FIRST)</h4>
+                    <ul id="sentinel-feed-list"></ul>
+                  </div>
                 </div>
-                <pre class="terminal-code" id="salience-code" aria-label="7 lines of salience loop pseudocode"><code></code></pre>
+                <div class="attention-saved-bar">
+                  <span>ATTENTION SAVED</span>
+                  <strong class="text-teal" id="attention-saved-pct">98.0%</strong>
+                </div>
               </div>
 
-              <div class="status-chip">
-                <span class="status-pill">23/23 SMOKE TESTS GREEN</span>
-                <span class="status-meta">live PWA · runs on a phone today</span>
+              <!-- SILENCE LOG TAB -->
+              <div class="sim-tab-panel" data-panel="log" hidden>
+                <ul id="silence-log-list" class="silence-log-list"></ul>
+              </div>
+
+              <!-- MEMORY PALACE TAB -->
+              <div class="sim-tab-panel" data-panel="memory" hidden>
+                <p class="pitch-lead">I map your space over time. Ask me where something is — I remember where &amp; when.</p>
+                <div class="memory-row">
+                  <input id="memory-query-input" class="sim-input" type="text" placeholder="keys, phone, pills, bench..." aria-label="Ask memory palace" />
+                  <button type="button" id="memory-ask-btn" class="hud-btn is-active">Ask</button>
+                </div>
+                <div id="memory-answer" class="memory-answer">Try asking: "keys" or press 7 / M.</div>
+              </div>
+
+              <!-- REMOTE PILOT TAB -->
+              <div class="sim-tab-panel" data-panel="pilot" hidden>
+                <p class="pitch-lead">TAP TWICE ANYWHERE IN THE WORLD TO UPLINK A HUMAN PILOT</p>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <button type="button" id="pilot-anon-toggle" class="hud-btn is-active">
+                    FEED ANONYMIZED — face-blurred · no name · no face
+                  </button>
+                  <button type="button" id="pilot-uplink-btn" class="btn-primary">CONNECT REMOTE PILOT (DD)</button>
+                </div>
+                <p id="pilot-status" class="card-mono" style="margin-top:8px;">STANDBY</p>
+                <svg width="210" height="44" viewBox="0 0 210 44" aria-hidden="true">
+                  <path d="M 14 28 C 60 4, 140 52, 196 28" fill="none" stroke="#1E2B44" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <circle id="pilot-handshake-dot" cx="14" cy="28" r="5" fill="#00E5C3" opacity="0" />
+                </svg>
+                <div id="pilot-video-wrap" class="pilot-video-wrap is-blurred" hidden>
+                  <div class="pilot-avatar"></div>
+                  <span class="card-mono">ANONYMIZED EDGE STREAM</span>
+                </div>
+                <div id="pilot-chat-list" class="pilot-chat-list"></div>
+              </div>
+
+              <!-- HEALTH TAB -->
+              <div class="sim-tab-panel" data-panel="health" hidden>
+                <div class="panel-heading"><span>HEART RATE TREND</span><span class="text-teal">LIVE</span></div>
+                <svg class="health-sparkline" viewBox="0 0 180 44" preserveAspectRatio="none" aria-label="Heart rate sparkline">
+                  <polyline id="health-sparkline-poly" fill="none" stroke="#00E5C3" stroke-width="2" points="0,24 180,24" />
+                </svg>
+                <div class="health-meds">
+                  <div>MEDICATION: Metformin 500mg — 20:00 (next in 42 min)</div>
+                  <div>HYDRATION / STRESS: Normal baseline</div>
+                </div>
+                <button type="button" id="health-stress-demo" class="hud-btn">Trigger Fall / Stress Alert Demo</button>
+                <div id="health-alert-box" class="health-alert-box" hidden></div>
+              </div>
+
+              <!-- HELP TAB -->
+              <div class="sim-tab-panel" data-panel="help" hidden>
+                <p class="pitch-lead">How to demo Sentinel</p>
+                <ul class="help-list">
+                  <li><strong>WASD / Arrows</strong>: Walk · <strong>Q/E or Drag</strong>: Look</li>
+                  <li><strong>1–9</strong>: Scripted scenarios · <strong>0</strong>: Auto Tour</li>
+                  <li><strong>N</strong>: Turn-by-turn Nav · <strong>F</strong>: Fire Alarm Exit</li>
+                  <li><strong>M</strong>: Drop object · <strong>R</strong>: Scan (Object/Currency/Meds)</li>
+                  <li><strong>C</strong>: Clap-whistle Find Phone · <strong>V</strong>: Silent Comm</li>
+                  <li><strong>B</strong>: Pair Bluetooth Belt · <strong>Double-tap / DD</strong>: Pilot</li>
+                </ul>
+                <div class="help-scenario-grid">
+                  <button type="button" class="help-sc-btn" data-scenario="1">1 Car</button>
+                  <button type="button" class="help-sc-btn" data-scenario="2">2 Manhole</button>
+                  <button type="button" class="help-sc-btn" data-scenario="3">3 Crowd</button>
+                  <button type="button" class="help-sc-btn" data-scenario="4">4 Overhead</button>
+                  <button type="button" class="help-sc-btn" data-scenario="5">5 Stairs</button>
+                  <button type="button" class="help-sc-btn" data-scenario="6">6 Bus 22</button>
+                  <button type="button" class="help-sc-btn" data-scenario="7">7 Keys</button>
+                  <button type="button" class="help-sc-btn" data-scenario="8">8 Intent</button>
+                  <button type="button" class="help-sc-btn" data-scenario="9">9 SLAM</button>
+                </div>
+                <button type="button" id="help-phone-ping-btn" class="hud-btn" style="margin-top:8px;">Find Phone Ping (Demo)</button>
               </div>
             </div>
           </div>
+        </section>
+      </main>
 
-          <footer class="section-banner">
-            <span class="banner-lead text-teal">PRIVACY BY PHYSICS:</span>
-            <span class="banner-rest">the camera is the only sensor, and nothing leaves the phone.</span>
-          </footer>
-        </div>
-      </section>
+      <!-- Spoken Line Caption & Ambient Toasts -->
+      <div id="hud-caption" class="hud-caption" aria-hidden="true"></div>
+      <div id="hud-toast" class="hud-toast" aria-hidden="true"></div>
 
-      <!-- 05 MARKET & BUSINESS POTENTIAL -->
-      <section class="deck-section" id="section-5" data-index="4" aria-labelledby="s5-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">05</span>
-            <span class="section-label">MARKET &amp; BUSINESS POTENTIAL</span>
-          </div>
+      <!-- Touch Controls (Mobile) -->
+      <div id="touch-joystick" class="touch-joystick" aria-label="Movement joystick">
+        <div class="joystick-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button type="button" id="act-tour" class="hud-btn">TOUR</button>
+        <button type="button" id="act-nav" class="hud-btn">NAV</button>
+        <button type="button" id="act-scan" class="hud-btn">SCAN</button>
+        <button type="button" id="act-drop" class="hud-btn">DROP</button>
+        <button type="button" id="act-phone" class="hud-btn">PHONE</button>
+        <button type="button" id="act-alarm" class="hud-btn">ALARM</button>
+      </div>
 
-          <div class="section-hero">
-            <h2 class="section-title" id="s5-title">
-              <span class="title-line"><span>The biggest unmet need in</span></span>
-              <span class="title-line"><span class="accent-teal">disability tech.</span></span>
-            </h2>
-            <p class="section-sub">
-              Huge affected population, near-zero competing solutions with this privacy posture. Sentinel sells the thing incumbents cannot print: attention saved.
-            </p>
-          </div>
+      <!-- Bottom Hint Strip -->
+      <footer class="sim-bottom-bar">
+        <div class="sim-hint-strip">TAP TWICE ANYWHERE IN THE WORLD TO UPLINK A HUMAN PILOT</div>
+      </footer>
 
-          <div class="grid-3 rev-grid">
-            <article class="card glow-card accent-top-teal rev-card">
-              <div class="rev-index text-teal">01</div>
-              <h3 class="card-heading">FREEMIUM APP</h3>
-              <p class="card-copy">subscription tier for nav + voice + remote pilot</p>
-            </article>
-
-            <article class="card glow-card accent-top-amber rev-card">
-              <div class="rev-index text-amber">02</div>
-              <h3 class="card-heading">HAPTIC BELT</h3>
-              <p class="card-copy">hardware margin, like WeWALK - but smarter</p>
-            </article>
-
-            <article class="card glow-card accent-top-violet rev-card">
-              <div class="rev-index text-violet">03</div>
-              <h3 class="card-heading">B2B + NETWORK</h3>
-              <p class="card-copy">transit / airports / enterprise + remote-pilot take rate</p>
-            </article>
-          </div>
-
-          <div class="grid-3 market-stats">
-            <article class="card glow-card accent-top-teal market-stat-card">
-              <div class="stat-value text-teal" data-count="2.2" data-decimals="1" data-suffix="B">2.2B</div>
-              <div class="stat-label">AFFECTED PEOPLE</div>
-              <p class="card-copy">the world population living with vision impairment (WHO).</p>
-            </article>
-
-            <article class="card glow-card accent-top-amber market-stat-card">
-              <div class="stat-value text-amber" data-count="411" data-decimals="0" data-prefix="$" data-suffix="B">$411B</div>
-              <div class="stat-label">ANNUAL COST</div>
-              <p class="card-copy">of untreated vision loss in lost productivity (WHO).</p>
-            </article>
-
-            <article class="card glow-card accent-top-violet market-stat-card">
-              <div class="stat-value text-violet" data-count="1" data-decimals="0" data-prefix="<" data-suffix="%">&lt;1%</div>
-              <div class="stat-label">SERVED</div>
-              <p class="card-copy">of this market gets a product that anticipates instead of narrates.</p>
-            </article>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-teal">PRIVACY IS THE MOAT:</span>
-            <span class="banner-rest">on-device AI = zero data cost, zero compliance burden, zero cloud bill.</span>
-          </footer>
-        </div>
-      </section>
-
-      <!-- 06 SCALABILITY & FUTURE -->
-      <section class="deck-section" id="section-6" data-index="5" aria-labelledby="s6-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">06</span>
-            <span class="section-label">SCALABILITY &amp; FUTURE</span>
-          </div>
-
-          <div class="section-hero">
-            <h2 class="section-title" id="s6-title">
-              <span class="title-line"><span>Prototype proven. Field is the last mile.</span></span>
-            </h2>
-            <p class="section-sub">
-              One salience brain across every sensor, language and city. The codebase scales by adding input channels, not infrastructure.
-            </p>
-          </div>
-
-          <div class="roadmap-wrap">
-            <div class="roadmap-track" aria-hidden="true">
-              <div class="roadmap-line" id="roadmap-line"></div>
-            </div>
-
-            <div class="grid-3 roadmap-grid">
-              <article class="card glow-card accent-top-teal roadmap-card">
-                <div class="roadmap-badge badge-ring-teal">NOW</div>
-                <h3 class="card-heading">SHIPPED</h3>
-                <p class="card-copy">
-                  Live PWA, 23/23 tests, demo recordings, competitive teardown of 15+ products. Salience-first works today.
-                </p>
-              </article>
-
-              <article class="card glow-card accent-top-amber roadmap-card">
-                <div class="roadmap-badge badge-ring-amber">NEXT</div>
-                <h3 class="card-heading">FIELD</h3>
-                <p class="card-copy">
-                  20 blind users, 4 weeks, real streets. Measure attention-saved vs. narrator apps. Hardware belt + LiDAR phone.
-                </p>
-              </article>
-
-              <article class="card glow-card accent-top-violet roadmap-card">
-                <div class="roadmap-badge badge-ring-violet">SCALE</div>
-                <h3 class="card-heading">PLATFORM</h3>
-                <p class="card-copy">
-                  Remote-pilot network, EN-Hindi (prototyped) and more languages, transit/enterprise integrations, iOS ports.
-                </p>
-              </article>
-            </div>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-teal">THE DIFFERENTIATOR IS SHIPPED:</span>
-            <span class="banner-rest">salience before speech. The field is the last mile.</span>
-          </footer>
-        </div>
-      </section>
-
-      <!-- 07 IF WE HAD MORE TIME -->
-      <section class="deck-section" id="section-7" data-index="6" aria-labelledby="s7-title">
-        <div class="section-inner">
-          <div class="section-header">
-            <span class="section-num">07</span>
-            <span class="section-label">IF WE HAD MORE TIME</span>
-          </div>
-
-          <div class="section-hero">
-            <h2 class="section-title" id="s7-title">
-              <span class="title-line"><span>What we would build next.</span></span>
-            </h2>
-            <p class="section-sub">
-              The hardest part - silence-first salience - is already shipped. An extra round takes it from prototype to field-ready.
-            </p>
-          </div>
-
-          <div class="grid-2x2 next-grid">
-            <article class="card glow-card accent-left-amber next-card">
-              <h3 class="card-heading">REAL HARDWARE</h3>
-              <p class="card-copy">
-                Haptic belt + LiDAR phone. Test real-world pulses on real streets, not a browser mock.
-              </p>
-            </article>
-
-            <article class="card glow-card accent-left-teal next-card">
-              <h3 class="card-heading">OFFLINE SPEECH</h3>
-              <p class="card-copy">
-                On-device STT in more languages. Kill the browser dependency for voice input.
-              </p>
-            </article>
-
-            <article class="card glow-card accent-left-violet next-card">
-              <h3 class="card-heading">EDGE CAMERAS</h3>
-              <p class="card-copy">
-                Tuned detection that runs on low-cost hardware, not just flagship phones.
-              </p>
-            </article>
-
-            <article class="card glow-card accent-left-teal next-card">
-              <h3 class="card-heading">SOCIAL LAYER</h3>
-              <p class="card-copy">
-                End-to-end remote-pilot network + Memory Palace v2 for shared, trusted care.
-              </p>
-            </article>
-          </div>
-
-          <footer class="section-banner">
-            <span class="banner-lead text-amber">BENCHMARK THE SILENCE:</span>
-            <span class="banner-rest">publish attention-saved vs. Seeing AI / Lookout - the number no one can print.</span>
-          </footer>
-        </div>
-      </section>
-
-      <!-- 08 CLOSE -->
-      <section class="deck-section close-section" id="section-8" data-index="7" aria-labelledby="s8-title">
-        <div class="close-edge-top" aria-hidden="true"></div>
-        <div class="section-inner close-inner">
-          <div class="section-header">
-            <span class="section-num">08</span>
-            <span class="section-label">CLOSE</span>
-          </div>
-
-          <blockquote class="close-quote" id="s8-title">
-            <span class="title-line"><span>"The best accessibility feature is</span></span>
-            <span class="title-line"><span class="accent-teal">one you never notice working."</span></span>
-          </blockquote>
-
-          <div class="close-bottom-row">
-            <div class="close-thanks-block">
-              <div class="close-thanks">Thank you.</div>
-              <p class="close-tagline">
-                Sentinel - silence-first, because attention is the scarce resource.
-              </p>
-              <p class="close-credit">jerin</p>
-            </div>
-
-            <a
-              class="card glow-card qr-card accent-top-teal"
-              href="https://sanju-zxt.github.io/sentinel-prototype"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <div class="qr-frame">
-                <img
-                  src="/qr.png"
-                  alt="QR code linking to the live Sentinel prototype at sanju-zxt.github.io/sentinel-prototype"
-                  width="136"
-                  height="136"
-                />
-              </div>
-              <span class="qr-label">scan to run it</span>
-              <span class="qr-url">sanju-zxt.github.io/sentinel-prototype</span>
-            </a>
+      <!-- Silent Communication Modal (V) -->
+      <div id="silent-comm-modal" class="sim-modal" role="dialog" aria-modal="true" aria-labelledby="silent-comm-title" hidden>
+        <div class="card sim-modal-card accent-top-teal">
+          <h3 id="silent-comm-title" class="card-heading">SILENT COMMUNICATION</h3>
+          <p class="card-copy">Type a message to speak out loud via on-device synthesis without voice input.</p>
+          <input id="silent-comm-input" class="sim-input" type="text" placeholder="Excuse me, is this Bus 22?" />
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button type="button" id="silent-comm-close" class="hud-btn">Close</button>
+            <button type="button" id="silent-comm-speak" class="btn-primary">SPEAK OUT LOUD</button>
           </div>
         </div>
-        <div class="close-edge-bottom" aria-hidden="true"></div>
-      </section>
-    </main>
+      </div>
+
+      <!-- Help Modal (?) with Focus Trap -->
+      <div id="help-modal" class="sim-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" hidden>
+        <div class="card sim-modal-card accent-top-violet">
+          <h3 id="help-modal-title" class="card-heading">HOW TO DEMO SENTINEL</h3>
+          <ul class="help-list">
+            <li><strong>WASD / Arrows</strong>: Walk · <strong>Q/E or Drag</strong>: Turn / Look around corners</li>
+            <li><strong>1–9</strong>: Trigger 9 real-world scenarios (Car, Manhole, Crowd, Beam, Stairs, Bus 22, Keys, Intent, SLAM)</li>
+            <li><strong>0</strong>: Auto Tour · <strong>N</strong>: Turn-by-Turn Ground Navigation</li>
+            <li><strong>F</strong>: Fire Alarm Emergency Exit · <strong>M</strong>: Drop Carried Object</li>
+            <li><strong>R</strong>: Scan Mode (Object / Currency / Medication Label)</li>
+            <li><strong>C</strong>: Clap-then-whistle Phone Finder · <strong>V</strong>: Silent Communication</li>
+            <li><strong>B</strong>: Pair Web Bluetooth Belt · <strong>Double-tap / DD</strong>: Remote Pilot Uplink</li>
+          </ul>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" id="help-modal-close" class="btn-primary">CLOSE</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
