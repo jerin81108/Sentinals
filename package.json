@@ -1,0 +1,22 @@
+{
+  "name": "sentinel-pitch-deck",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "SENTINEL — Pitch deck and interactive Dark Room Simulator. Silence-first, because attention is the scarce resource.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "lenis": "^1.1.21",
+    "onnxruntime-web": "^1.21.0",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}
