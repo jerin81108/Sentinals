@@ -1,0 +1,826 @@
+/* ==========================================================================
+   SENTINEL — Dark Room Simulator HUD, Panels, Reticle, Sonar & Modals
+   ========================================================================== */
+
+.sim-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: #04060c;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.sim-viewport {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+}
+
+.sim-canvas,
+.sim-fallback-2d {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sim-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sim-entity-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--teal);
+  background: rgba(7, 11, 21, 0.78);
+  border: 1px solid rgba(0, 229, 195, 0.35);
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+  transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.sim-entity-label.is-winner {
+  color: var(--amber);
+  border-color: var(--amber);
+  box-shadow: 0 0 12px rgba(255, 180, 94, 0.35);
+}
+
+.sim-entity-label.is-critical {
+  color: #ffffff;
+  background: rgba(255, 92, 108, 0.85);
+  border-color: var(--danger);
+}
+
+/* Emergency pulsing border */
+.sim-view.is-emergency::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border: 3px solid var(--danger);
+  box-shadow: inset 0 0 42px rgba(255, 92, 108, 0.45);
+  pointer-events: none;
+  z-index: 40;
+  animation: emergencyPulse 0.8s infinite alternate ease-in-out;
+}
+
+@keyframes emergencyPulse {
+  0% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+
+/* Subtle silence emphasis */
+.sim-view.is-silent-emphasis .sim-topbar,
+.sim-view.is-silent-emphasis .sim-panels-wrap {
+  opacity: 0.86;
+  transition: opacity 0.45s ease;
+}
+
+/* ==========================================================================
+   Top HUD Bar
+   ========================================================================== */
+
+.sim-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, rgba(7, 11, 21, 0.92) 0%, rgba(7, 11, 21, 0.55) 100%);
+  border-bottom: 1px solid rgba(30, 43, 68, 0.7);
+  backdrop-filter: blur(10px);
+}
+
+.sim-hud-left,
+.sim-hud-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sim-wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  color: var(--teal);
+  margin-right: 4px;
+}
+
+.sim-privacy-note {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+  margin-right: 6px;
+}
+
+.hud-chip,
+.hud-btn {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(14, 22, 40, 0.88);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.hud-chip.is-teal { border-color: rgba(0, 229, 195, 0.5); color: var(--teal); }
+.hud-chip.is-violet { border-color: rgba(139, 124, 255, 0.6); color: var(--violet); }
+.hud-chip.is-danger { border-color: var(--danger); color: var(--danger); background: rgba(255, 92, 108, 0.14); }
+
+.hud-btn {
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.hud-btn:hover { border-color: var(--teal); color: var(--teal); }
+.hud-btn.is-active { background: var(--teal); color: var(--bg-0); border-color: var(--teal); font-weight: 600; }
+.hud-btn.is-exit { border-color: rgba(255, 180, 94, 0.5); color: var(--amber); }
+
+.loc-detail-banner {
+  position: fixed;
+  top: 56px;
+  left: 14px;
+  z-index: 25;
+  max-width: min(560px, 92vw);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--teal);
+  background: rgba(14, 22, 40, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+/* ==========================================================================
+   Center Reticle, Spoken Caption, Privacy Shield & Corner Camera
+   ========================================================================== */
+
+.sim-reticle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  font-size: 1.5rem;
+  color: rgba(0, 229, 195, 0.65);
+  pointer-events: none;
+  text-shadow: 0 0 14px rgba(0, 229, 195, 0.45);
+}
+
+.hud-silence-dot {
+  position: fixed;
+  top: 53%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  letter-spacing: 0.2em;
+  color: var(--teal);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hud-silence-dot.is-visible { opacity: 0.85; }
+
+.hud-caption {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 25;
+  max-width: min(560px, 88vw);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.5vw, 1.28rem);
+  color: var(--text);
+  background: rgba(14, 22, 40, 0.9);
+  border: 1px solid var(--amber);
+  box-shadow: 0 0 28px rgba(255, 180, 94, 0.25);
+  padding: 10px 18px;
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.hud-caption.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.hud-toast {
+  position: fixed;
+  bottom: 46px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 24;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--teal);
+  background: rgba(7, 11, 21, 0.9);
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.hud-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.privacy-shield-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  background: radial-gradient(circle at center, transparent 22%, rgba(7, 11, 21, 0.58) 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 68px;
+}
+
+.privacy-shield-overlay[hidden] { display: none; }
+
+.privacy-banner {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: var(--violet);
+  background: rgba(14, 22, 40, 0.9);
+  border: 1px solid rgba(139, 124, 255, 0.55);
+  padding: 7px 16px;
+  border-radius: 999px;
+}
+
+.camera-overlay {
+  position: fixed;
+  top: 66px;
+  left: 14px;
+  z-index: 26;
+  width: 260px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(7, 11, 21, 0.92);
+  border: 1px solid var(--teal);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.camera-overlay[hidden] { display: none; }
+
+.camera-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--teal);
+  border-bottom: 1px solid var(--line);
+}
+
+.camera-close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.camera-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.scenario-title-card {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 27;
+  width: min(460px, 88vw);
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(14, 22, 40, 0.94);
+  border: 1px solid var(--amber);
+  pointer-events: none;
+}
+
+.scenario-title-card[hidden] { display: none; }
+
+.sc-title {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--amber);
+  margin-bottom: 4px;
+}
+
+.sc-timeline { font-size: 0.84rem; color: var(--text); margin-bottom: 4px; }
+.sc-summary { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
+
+/* ==========================================================================
+   Side Panels (Left: WHAT I PERCEIVE + Belt; Right: 6-Tab Panel)
+   ========================================================================== */
+
+.sim-panels-wrap {
+  position: relative;
+  z-index: 18;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px 14px;
+  pointer-events: none;
+  gap: 12px;
+  min-height: 0;
+}
+
+.sim-panel {
+  pointer-events: auto;
+  background: rgba(14, 22, 40, 0.82);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-left-col {
+  width: min(300px, 32vw);
+  max-height: calc(100dvh - 135px);
+}
+
+.sim-right-col {
+  width: min(410px, 38vw);
+  max-height: calc(100dvh - 135px);
+}
+
+.panel-heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.perceive-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.perceive-item {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(7, 11, 21, 0.6);
+  border: 1px solid rgba(30, 43, 68, 0.7);
+  opacity: 0.72;
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.perceive-item.is-winner {
+  opacity: 1;
+  border-color: var(--amber);
+  background: rgba(255, 180, 94, 0.1);
+}
+
+.perceive-item.is-critical {
+  border-color: var(--danger);
+  background: rgba(255, 92, 108, 0.16);
+}
+
+.perceive-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  margin-bottom: 5px;
+}
+
+.p-name { font-weight: 600; color: var(--text); }
+.p-meta { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); }
+
+.p-bar-track {
+  height: 4px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.p-bar-fill {
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.15s ease;
+}
+
+.perceive-item.is-winner .p-bar-fill { background: var(--amber); }
+.perceive-item.is-critical .p-bar-fill { background: var(--danger); }
+
+/* 8-Node Haptic Belt */
+.belt-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.belt-visualizer {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 180, 94, 0.45);
+  flex-shrink: 0;
+}
+
+.belt-node {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.belt-node.is-firing {
+  background: var(--teal);
+  box-shadow: 0 0 12px var(--teal);
+  transform: translate(-50%, -50%) scale(1.45);
+}
+
+.belt-node.is-urgent {
+  background: var(--amber);
+  box-shadow: 0 0 14px var(--amber);
+}
+
+.belt-caption {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Counters & Tabs */
+.sim-counters-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sim-counter-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(7, 11, 21, 0.75);
+  border: 1px solid var(--line);
+}
+
+.sim-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sim-tab-btn {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.06em;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sim-tab-btn.is-active {
+  background: rgba(0, 229, 195, 0.15);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.sim-tab-scroll {
+  overflow-y: auto;
+  max-height: calc(100dvh - 300px);
+  padding-right: 4px;
+}
+
+.sim-tab-panel[hidden] { display: none; }
+
+.pitch-lead { font-size: 0.84rem; color: var(--text); margin-bottom: 10px; line-height: 1.45; }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.compare-box {
+  background: rgba(7, 11, 21, 0.68);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.compare-box h4 {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  margin-bottom: 6px;
+}
+
+.compare-box ul {
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attention-saved-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 229, 195, 0.1);
+  border: 1px solid rgba(0, 229, 195, 0.35);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.silence-log-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(7, 11, 21, 0.65);
+  border: 1px solid rgba(30, 43, 68, 0.65);
+}
+
+.log-badge { padding: 1px 5px; border-radius: 4px; font-weight: 600; }
+.badge-spoke { background: rgba(255, 180, 94, 0.2); color: var(--amber); }
+.badge-haptic { background: rgba(139, 124, 255, 0.2); color: var(--violet); }
+.badge-silent { background: rgba(0, 229, 195, 0.12); color: var(--teal); }
+.log-reason { grid-column: 1 / -1; color: var(--muted); }
+
+/* Memory Palace, Remote Pilot & Health */
+.memory-row {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.sim-input {
+  flex: 1;
+  background: rgba(7, 11, 21, 0.85);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.memory-answer {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--violet);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(139, 124, 255, 0.1);
+  border: 1px solid rgba(139, 124, 255, 0.35);
+}
+
+.pilot-video-wrap {
+  margin: 10px 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 40%, rgba(0, 229, 195, 0.16), rgba(7, 11, 21, 0.92));
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.pilot-video-wrap[hidden] { display: none; }
+.pilot-video-wrap.is-blurred .pilot-avatar { filter: blur(6px); }
+
+.pilot-avatar {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--violet));
+}
+
+.pilot-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.pilot-msg { padding: 6px 8px; border-radius: 7px; background: rgba(7, 11, 21, 0.75); }
+.pilot-msg.is-pilot { border-left: 2px solid var(--teal); }
+.pilot-msg.is-sys { border-left: 2px solid var(--violet); color: var(--muted); }
+
+.health-sparkline {
+  width: 100%;
+  height: 44px;
+  background: rgba(7, 11, 21, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+.health-meds {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.health-alert-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 92, 108, 0.15);
+  border: 1px solid var(--danger);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--danger);
+}
+
+.health-alert-box[hidden] { display: none; }
+
+.help-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.help-scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.help-sc-btn {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  padding: 5px;
+  border-radius: 6px;
+  background: rgba(7, 11, 21, 0.8);
+  border: 1px solid var(--line);
+  color: var(--teal);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Bottom Hint Strip & Touch Controls
+   ========================================================================== */
+
+.sim-bottom-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: linear-gradient(0deg, rgba(7, 11, 21, 0.92) 0%, transparent 100%);
+}
+
+.sim-hint-strip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-align: center;
+  flex: 1;
+}
+
+.touch-joystick {
+  display: none;
+  position: fixed;
+  left: 16px;
+  bottom: 52px;
+  z-index: 28;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 229, 195, 0.45);
+  background: rgba(14, 22, 40, 0.55);
+  touch-action: none;
+  place-items: center;
+}
+
+.joystick-knob {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: 0.85;
+}
+
+.touch-actions {
+  display: none;
+  position: fixed;
+  right: 12px;
+  bottom: 52px;
+  z-index: 28;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 170px;
+  justify-content: flex-end;
+}
+
+/* Modals (Silent Communication & Help) */
+.sim-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 6, 12, 0.78);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.sim-modal[hidden] { display: none; }
+
+.sim-modal-card {
+  width: min(480px, 94vw);
+  max-height: 86dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 960px) {
+  .sim-panels-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sim-left-col,
+  .sim-right-col {
+    width: 100%;
+    max-height: 28dvh;
+  }
+
+  .sim-tab-scroll {
+    max-height: 14dvh;
+  }
+
+  .touch-joystick { display: grid; }
+  .touch-actions { display: flex; }
+  .sim-privacy-note { display: none; }
+}
